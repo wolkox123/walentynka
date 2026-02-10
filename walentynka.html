@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#ff4d94">
+  <title>Czy zostaniesz moją walentynką? 💘</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-red: #ff1a6f;
+      --primary-pink: #ff4d94;
+      --primary-blue: #4d89ff;
+      --dark-blue: #1a56db;
+      --success-red: #e6007e;
+      --light-pink: #fff0f5;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fff5f7 0%, #ffe6f2 50%, #ffebf5 100%);
+      font-family: 'Quicksand', sans-serif;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      text-align: center;
+      touch-action: manipulation;
+      color: #333;
+    }
+    .hearts-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .heart {
+      position: absolute;
+      opacity: 0;
+      animation: float 15s infinite linear;
+      animation-delay: calc(var(--delay) * 1s);
+      font-size: calc(var(--size) * 1rem);
+      color: var(--color);
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-100px) translateX(calc(var(--offset) * 100px)) rotate(var(--rotate)); opacity: 0; }
+    }
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.5rem, 8vw, 4.2rem);
+      background: linear-gradient(45deg, var(--primary-red), var(--primary-pink), var(--success-red));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin: 20px 0 40px;
+      line-height: 1.2;
+      text-shadow: 0 3px 10px rgba(230, 0, 126, 0.25);
+      position: relative;
+      padding: 0 15px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    h1::after {
+      content: "💘";
+      position: absolute;
+      font-size: 1.6em;
+      top: -20px;
+      right: -10px;
+      animation: heartbeat 1.3s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.3); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.3); }
+      70% { transform: scale(1); }
+    }
+    .buttons-container {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 25px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border: 2px solid rgba(255, 77, 148, 0.25);
+      max-width: 90%;
+    }
+    .btn {
+      width: 110px;
+      height: 110px;
+      border: none;
+      border-radius: 24px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(1.4rem, 4.5vw, 1.8rem);
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.18);
+      flex-shrink: 0;
+      z-index: 10;
+      touch-action: manipulation;
+    }
+    .btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+    #yesBtn {
+      background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+      box-shadow: 0 6px 20px rgba(77, 137, 255, 0.4);
+    }
+    #yesBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(77, 137, 255, 0.55);
+    }
+    #noBtn {
+      background: linear-gradient(135deg, #ff3366, #cc0066);
+      box-shadow: 0 6px 20px rgba(255, 51, 102, 0.4);
+      position: relative;
+      z-index: 15;
+    }
+    #noBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(255, 51, 102, 0.55);
+    }
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff9eb3 0%, #ff6b9d 30%, #e6007e 100%);
+      z-index: 1000;
+      padding: 20px;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .success-screen h2 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(3rem, 9vw, 5.5rem);
+      color: white;
+      margin: 20px 0 30px;
+      text-shadow: 0 5px 15px rgba(0,0,0,0.25);
+      animation: heartbeat 1.2s ease-in-out infinite;
+      letter-spacing: 2px;
+    }
+    .success-screen p {
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      color: white;
+      max-width: 90%;
+      margin: 25px auto;
+      line-height: 1.5;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      background: rgba(255, 255, 255, 0.25);
+      padding: 25px;
+      border-radius: 28px;
+      backdrop-filter: blur(8px);
+    }
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .floating-heart {
+      position: absolute;
+      font-size: 2.2rem;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      animation: float-up 5s ease-out forwards;
+    }
+    @keyframes float-up {
+      0% { transform: translateY(0) scale(0.4); opacity: 0.9; }
+      100% { transform: translateY(-120px) scale(1.6); opacity: 0; }
+    }
+    .decoration {
+      position: absolute;
+      font-size: 3rem;
+      opacity: 0.12;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .decoration.top-right { top: 12%; right: 6%; transform: rotate(20deg); }
+    .decoration.bottom-left { bottom: 18%; left: 7%; transform: rotate(-10deg); }
+    .decoration.top-left { top: 18%; left: 4%; transform: rotate(15deg); font-size: 4rem; }
+    .decoration.bottom-right { bottom: 12%; right: 8%; transform: rotate(-25deg); }
+    @media (max-width: 480px) {
+      .buttons-container {
+        gap: 20px;
+        flex-direction: column;
+        padding: 25px 15px;
+      }
+      .btn {
+        width: 100%;
+        max-width: 320px;
+        height: 95px;
+        font-size: 2.2rem;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 7vw, 3.6rem);
+        margin: 15px 0 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="decoration top-right">💖</div>
+  <div class="decoration bottom-left">💞</div>
+  <div class="decoration top-left">💘</div>
+  <div class="decoration bottom-right">💝</div>
+  
+  <div class="hearts-background" id="heartsBackground"></div>
+  
+  <h1>Czy zostaniesz moją walentynką?</h1>
+  
+  <div class="buttons-container">
+    <button id="yesBtn" class="btn">Tak</button>
+    <button id="noBtn" class="btn">Nie</button>
+  </div>
+  
+  <div class="success-screen" id="successScreen">
+    <h2>❤️ TAK! ❤️</h2>
+    <p>Wiedziałem że się zgodzisz<br>Od dziś jesteś moją ukochaną Walentynką! 💘</p>
+    <div style="font-size:5.5rem; margin:25px 0; animation: heartbeat 1.3s ease-in-out infinite;">💞</div>
+    <p style="font-size:1.9rem; margin-top:15px; font-weight:700; letter-spacing:1px;">Kocham Cię! ❤️</p>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tworzenie serduszek w tle
+      const heartsBackground = document.getElementById('heartsBackground');
+      const heartEmojis = ['❤️', '💖', '💘', '💝', '💞', '💓', '💗'];
+      const colors = ['#ff4d94', '#ff1a6f', '#e6007e', '#ff6b9d', '#ff9eb3'];
+      
+      for (let i = 0; i < 25; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        heart.style.setProperty('--size', (Math.random() * 1.8 + 0.6).toFixed(1));
+        heart.style.setProperty('--delay', (Math.random() * 15).toFixed(1));
+        heart.style.setProperty('--rotate', (Math.random() * 360).toFixed(0) + 'deg');
+        heart.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+        heart.style.setProperty('--offset', (Math.random() * 2 - 1).toFixed(1));
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.animationDuration = `${Math.random() * 10 + 12}s`;
+        heartsBackground.appendChild(heart);
+      }
+      
+      // Elementy DOM
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const successScreen = document.getElementById('successScreen');
+      let scale = 1;
+      
+      // Funkcja uciekania przycisku "Nie"
+      const escapeNoButton = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Powiększ przycisk "Tak"
+        scale += 0.15;
+        yesBtn.style.transform = `scale(${scale})`;
+        
+        // Wibracja na telefonie
+        if (navigator.vibrate) {
+          navigator.vibrate(80);
+        }
+        
+        // Przenieś przycisk "Nie" w bezpieczne miejsce
+        const safeMargin = 40;
+        const maxX = window.innerWidth - noBtn.offsetWidth - safeMargin;
+        const maxY = window.innerHeight - noBtn.offsetHeight - safeMargin;
+        
+        if (maxX > 0 && maxY > 0) {
+          // Upewnij się, że nie pokrywa się z przyciskiem "Tak"
+          let newX, newY;
+          const yesRect = yesBtn.getBoundingClientRect();
+          
+          do {
+            newX = Math.floor(Math.random() * maxX) + safeMargin/2;
+            newY = Math.floor(Math.random() * maxY) + safeMargin/2;
+          } while (
+            Math.abs(newX - yesRect.left) < 130 &&
+            Math.abs(newY - yesRect.top) < 130
+          );
+          
+          // Ustaw pozycję
+          noBtn.style.position = 'fixed';
+          noBtn.style.left = `${newX}px`;
+          noBtn.style.top = `${newY}px`;
+          noBtn.style.zIndex = '100';
+          
+          // Efekt "podbicia"
+          noBtn.style.transform = 'scale(1.15)';
+          setTimeout(() => {
+            noBtn.style.transform = 'scale(1)';
+          }, 180);
+        }
+        
+        return false;
+      };
+      
+      // Obsługa zdarzeń dla przycisku "Nie"
+      noBtn.addEventListener('touchstart', escapeNoButton, { passive: false });
+      noBtn.addEventListener('mouseover', escapeNoButton);
+      
+      // Zapobiegaj domyślnej akcji przycisku "Nie"
+      noBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        return false;
+      });
+      
+      // Obsługa kliknięcia "Tak"
+      yesBtn.addEventListener('click', () => {
+        // Pokaż ekran sukcesu
+        successScreen.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        
+        // Wygeneruj konfetti
+        createConfetti();
+        
+        // Wygeneruj unoszące się serduszka
+        createFloatingHearts();
+      });
+      
+      // Funkcja tworzenia konfetti
+      function createConfetti() {
+        const colors = ['#ff4d94', '#ff1a6f', '#e6007e', '#ff6b9d', '#ff9eb3', '#4d89ff', '#ffffff'];
+        const confettiCount = window.innerWidth > 768 ? 150 : 80;
+        const container = successScreen;
+        
+        for (let i = 0; i < confettiCount; i++) {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.left = `${Math.random() * 100}%`;
+          confetti.style.width = `${Math.random() * 8 + 4}px`;
+          confetti.style.height = `${Math.random() * 8 + 4}px`;
+          confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+          
+          // Losowy kształt
+          if (Math.random() > 0.7) {
+            confetti.style.borderRadius = '50%';
+          } else if (Math.random() > 0.7) {
+            confetti.style.clipPath = 'polygon(50% 0%, 0% 100%, 100% 100%)';
+          }
+          
+          // Animacja
+          const duration = Math.random() * 3 + 2;
+          const delay = Math.random() * 1.5;
+          confetti.style.opacity = '0';
+          
+          container.appendChild(confetti);
+          
+          // Animacja ręczna
+          setTimeout(() => {
+            confetti.style.opacity = '0.95';
+            confetti.style.transition = `transform ${duration}s cubic-bezier(0.1, 0.8, 0.2, 1), opacity ${duration/2}s linear ${duration/2}s`;
+            confetti.style.transform = `translateY(${window.innerHeight * 1.2}px) rotate(${Math.random() * 720}deg)`;
+            setTimeout(() => {
+              confetti.remove();
+            }, duration * 1000 + delay * 1000);
+          }, delay * 1000);
+        }
+      }
+      
+      // Funkcja unoszących się serduszek
+      function createFloatingHearts() {
+        const heartEmojis = ['❤️', '💖', '💘', '💝', '💞'];
+        const heartCount = window.innerWidth > 768 ? 30 : 20;
+        
+        for (let i = 0; i < heartCount; i++) {
+          setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            heart.style.left = `${Math.random() * 90 + 5}%`;
+            heart.style.bottom = '10px';
+            heart.style.color = `rgba(255, 255, 255, ${Math.random() * 0.6 + 0.4})`;
+            heart.style.textShadow = '0 0 8px rgba(0,0,0,0.3)';
+            successScreen.appendChild(heart);
+            
+            // Usunięcie po animacji
+            setTimeout(() => {
+              heart.remove();
+            }, 5000);
+          }, i * 120);
+        }
+      }
+      
+      // Zapobiegaj przypadkowemu zoomowaniu na iOS
+      document.addEventListener('touchmove', (e) => {
+        if (e.scale !== 1) e.preventDefault();
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>
